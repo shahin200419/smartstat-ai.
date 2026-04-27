@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>SmartStat AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1f2d45;
+    --accent: #00e5c3;
+    --accent2: #3b82f6;
+    --accent3: #a855f7;
+    --text: #e8f0fe;
+    --muted: #6b7c99;
+    --danger: #f87171;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(0,229,195,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(59,130,246,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 60% 10%, rgba(168,85,247,0.04) 0%, transparent 40%);
+    z-index: 0;
+    animation: bgShift 12s ease-in-out infinite alternate;
+  }
+
+  @keyframes bgShift {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(2%, 2%); }
+  }
+
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 48px;
+    background: rgba(10,14,26,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+  }
+
+  .logo span { color: var(--accent); }
+
+  .nav-pills { display: flex; gap: 6px; }
+
+  .nav-pill {
+    padding: 7px 18px;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+    background: none;
+    text-decoration: none;
+  }
+
+  .nav-pill:hover, .nav-pill.active {
+    color: var(--text);
+    background: var(--surface2);
+    border-color: var(--border);
+  }
+
+  .hero {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 100px 48px 70px;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    background: rgba(0,229,195,0.08);
+    border: 1px solid rgba(0,229,195,0.2);
+    border-radius: 50px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--accent);
+    margin-bottom: 28px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .hero-badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(40px, 6vw, 72px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 20px;
+  }
+
+  .hero h1 .grad {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 50%, var(--accent3) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero p {
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 520px;
+    margin: 0 auto 48px;
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  .stats-bar {
+    display: flex;
+    justify-content: center;
+    gap: 48px;
+    margin-bottom: 60px;
+    flex-wrap: wrap;
+  }
+
+  .stat-item { text-align: center; }
+
+  .stat-item .num {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .stat-item .label {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  .main {
+    position: relative;
+    z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 32px 80px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 36px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+
+  .card:hover {
+    border-color: rgba(0,229,195,0.2);
+    box-shadow: 0 0 40px rgba(0,229,195,0.04);
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,229,195,0.3), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .card:hover::before { opacity: 1; }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .card-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .card-icon.teal   { background: rgba(0,229,195,0.12); }
+  .card-icon.blue   { background: rgba(59,130,246,0.12); }
+  .card-icon.purple { background: rgba(168,85,247,0.12); }
+  .card-icon.orange { background: rgba(251,146,60,0.12); }
+  .card-icon.green  { background: rgba(52,211,153,0.12); }
+
+  .card h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+
+  .card-subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 16px;
+    padding: 48px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+  }
+
+  .upload-zone:hover {
+    border-color: var(--accent);
+    background: rgba(0,229,195,0.03);
+  }
+
+  .upload-zone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+
+  .upload-icon { font-size: 40px; margin-bottom: 14px; display: block; }
+
+  .upload-zone h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .upload-zone p { font-size: 13px; color: var(--muted); }
+
+  .upload-formats {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+
+  .fmt-badge {
+    padding: 3px 10px;
+    border-radius: 50px;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid;
+  }
+
+  .fmt-badge.csv  { color: var(--accent);  border-color: rgba(0,229,195,0.3);  background: rgba(0,229,195,0.06); }
+  .fmt-badge.xlsx { color: var(--accent2); border-color: rgba(59,130,246,0.3); background: rgba(59,130,246,0.06); }
+
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 24px;
+  }
+
+  .select-wrap label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .select-wrap select {
+    width: 100%;
+    padding: 12px 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    appearance: none;
+    transition: border-color 0.2s;
+  }
+
+  .select-wrap select:focus { outline: none; border-color: var(--accent); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 32px;
+    border-radius: 50px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.25s;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0a0e1a;
+    font-weight: 600;
+    width: 100%;
+    justify-content: center;
+    margin-top: 24px;
+  }
+
+  .btn-primary:hover {
+    background: #00cfb0;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(0,229,195,0.25);
+  }
+
+  /* ── AI CHAT input row ── */
+  .chat-input-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+  }
+
+  .chat-input-row input[type="text"] {
+    flex: 1;
+    padding: 14px 20px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    transition: border-color 0.2s;
+  }
+
+  .chat-input-row input[type="text"]:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .chat-input-row input[type="text"]::placeholder { color: var(--muted); }
+
+  .btn-ask {
+    padding: 14px 28px;
+    border-radius: 50px;
+    background: var(--accent);
+    color: #0a0e1a;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.25s;
+    white-space: nowrap;
+  }
+
+  .btn-ask:hover {
+    background: #00cfb0;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(0,229,195,0.25);
+  }
+
+  /* ── AI answer bubble ── */
+  .ai-answer-box {
+    margin-top: 20px;
+    background: linear-gradient(135deg, rgba(0,229,195,0.06), rgba(59,130,246,0.06));
+    border: 1px solid rgba(0,229,195,0.2);
+    border-radius: 16px;
+    padding: 24px;
+  }
+
+  .ai-answer-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .ai-answer-label::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s infinite;
+  }
+
+  .ai-answer-text {
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--text);
+    white-space: pre-wrap;
+  }
+
+  /* ── existing boxes ── */
+  .insight-box {
+    background: linear-gradient(135deg, rgba(0,229,195,0.06), rgba(59,130,246,0.06));
+    border: 1px solid rgba(0,229,195,0.15);
+    border-radius: 16px;
+    padding: 24px;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .metric-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .metric-card .metric-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--accent);
+    display: block;
+  }
+
+  .metric-card .metric-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+
+  .data-table th {
+    background: var(--surface2);
+    color: var(--accent);
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .data-table td {
+    padding: 11px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    color: var(--muted);
+  }
+
+  .data-table tr:hover td { background: var(--surface2); color: var(--text); }
+
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+  }
+
+  .chart-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .chart-item img { width: 100%; display: block; filter: brightness(0.95) contrast(1.05); }
+
+  .comparison-box {
+    background: rgba(168,85,247,0.06);
+    border: 1px solid rgba(168,85,247,0.2);
+    border-radius: 16px;
+    padding: 24px;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .features-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    max-width: 680px;
+    margin: 0 auto 60px;
+  }
+
+  .feature-chip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .feature-chip span:first-child { font-size: 18px; }
+
+  @media (max-width: 700px) {
+    nav { padding: 14px 20px; }
+    .hero { padding: 60px 20px 40px; }
+    .main { padding: 0 16px 60px; }
+    .card { padding: 24px 20px; }
+    .compare-grid { grid-template-columns: 1fr; }
+    .features-row { grid-template-columns: 1fr; }
+    .stats-bar { gap: 28px; }
+    nav .nav-pills { display: none; }
+    .chat-input-row { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Smart<span>Stat</span> AI</div>
+  <div class="nav-pills">
+    <a class="nav-pill active" href="#">Analyze</a>
+    <a class="nav-pill" href="#">History</a>
+    <a class="nav-pill" href="#">Docs</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-badge">AI-Powered Analytics</div>
+  <h1>Turn your data into<br><span class="grad">clear insights</span></h1>
+  <p>Upload any CSV file and get instant statistics, smart charts, and AI-generated analysis in seconds.</p>
+
+  <div class="features-row">
+    <div class="feature-chip"><span>📊</span> Auto Charts</div>
+    <div class="feature-chip"><span>🤖</span> AI Summary</div>
+    <div class="feature-chip"><span>🔗</span> Column Compare</div>
+    <div class="feature-chip"><span>📈</span> Statistics</div>
+    <div class="feature-chip"><span>🔍</span> Data Preview</div>
+    <div class="feature-chip"><span>⚡</span> Instant Results</div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-item"><div class="num">100%</div><div class="label">Free</div></div>
+    <div class="stat-item"><div class="num">&lt; 3s</div><div class="label">Analysis Time</div></div>
+    <div class="stat-item"><div class="num">CSV</div><div class="label">Supported</div></div>
+  </div>
+</section>
+
+<div class="main">
+
+  <!-- Upload static Card -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon teal">📁</div>
+      <div>
+        <h2>Upload Dataset</h2>
+        <div class="card-subtitle">Drag & drop or click to browse</div>
+      </div>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+      <div class="upload-zone" id="dropZone">
+        <input type="file" name="file" accept=".csv" required id="fileInput">
+        <span class="upload-icon">☁️</span>
+        <h3 id="fileName">Drop your file here</h3>
+        <p>Supports CSV files up to 50MB</p>
+        <div class="upload-formats">
+          <span class="fmt-badge csv">CSV</span>
+        </div>
+      </div>
+
+      {% if columns %}
+      <div style="margin-top:28px;">
+        <div class="section-label">Compare Columns</div>
+        <div class="compare-grid">
+          <div class="select-wrap">
+            <label>Column 1</label>
+            <select name="column1">
+              <option value="">Select column...</option>
+              {% for col in columns %}
+              <option value="{{ col }}" {% if selected_col1 == col %}selected{% endif %}>{{ col }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="select-wrap">
+            <label>Column 2</label>
+            <select name="column2">
+              <option value="">Select column...</option>
+              {% for col in columns %}
+              <option value="{{ col }}" {% if selected_col2 == col %}selected{% endif %}>{{ col }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- ── AI QUESTION inside same form ── -->
+      {% if columns %}
+      <div style="margin-top:28px;">
+        <div class="section-label">Ask AI About Your Data</div>
+        <div class="chat-input-row">
+          <input type="text" name="question"
+                 placeholder="e.g. What is the highest selling category? / ما هو أعلى عمود قيمة؟"
+                 value="{{ request.form.get('question', '') }}">
+          <button type="submit" class="btn-ask">Ask AI 🤖</button>
+        </div>
+      </div>
+      {% endif %}
+
+      <button type="submit" class="btn btn-primary">⚡ Analyze Dataset</button>
+    </form>
+  </div>
+
+  {% if summary %}
+  <!-- AI Insights (rule-based summary) -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon blue">🤖</div>
+      <div>
+        <h2>AI Insights</h2>
+        <div class="card-subtitle">Automatically generated analysis</div>
+      </div>
+    </div>
+    <div class="insight-box">{{ summary }}</div>
+  </div>
+  {% endif %}
+
+  {% if ai_answer %}
+  <!-- AI Chat Answer -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon green">💬</div>
+      <div>
+        <h2>AI Chat Answer</h2>
+        <div class="card-subtitle">Powered by Groq LLaMA</div>
+      </div>
+    </div>
+    <div class="ai-answer-box">
+      <div class="ai-answer-label">AI Response</div>
+      <div class="ai-answer-text">{{ ai_answer }}</div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if stats %}
+  <!-- Statistics -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon teal">📊</div>
+      <div>
+        <h2>Statistics</h2>
+        <div class="card-subtitle">Descriptive stats for numeric columns</div>
+      </div>
+    </div>
+    <div class="table-wrap">{{ stats | safe }}</div>
+  </div>
+  {% endif %}
+
+  {% if comparison %}
+  <!-- Comparison -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon purple">🔗</div>
+      <div>
+        <h2>Comparison Analysis</h2>
+        <div class="card-subtitle">{{ selected_col1 }} vs {{ selected_col2 }}</div>
+      </div>
+    </div>
+    <div class="comparison-box">{{ comparison }}</div>
+    {% if comparison_charts %}
+    <div class="charts-grid" style="margin-top:24px;">
+      {% for chart in comparison_charts %}
+      <div class="chart-item">
+        <img src="data:image/png;base64,{{ chart }}">
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if charts %}
+  <!-- Charts -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon orange">📈</div>
+      <div>
+        <h2>Charts Dashboard</h2>
+        <div class="card-subtitle">Visual breakdown of your data</div>
+      </div>
+    </div>
+    <div class="charts-grid">
+      {% for chart in charts %}
+      <div class="chart-item">
+        <img src="data:image/png;base64,{{ chart }}">
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if preview %}
+  <!-- Preview -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon blue">🔍</div>
+      <div>
+        <h2>Data Preview</h2>
+        <div class="card-subtitle">First 10 rows of your dataset</div>
+      </div>
+    </div>
+    <div class="table-wrap">{{ preview | safe }}</div>
+  </div>
+  {% endif %}
+
+</div>
+
+<script>
+  const input = document.getElementById('fileInput');
+  const name  = document.getElementById('fileName');
+  if (input) {
+    input.addEventListener('change', () => {
+      if (input.files[0]) name.textContent = input.files[0].name;
+    });
+  }
+</script>
+</body>
+</html>
+import requests
+import os
+from flask import Flask, request, render_template
+import pandas as pd
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import matplotlib.patches as mpatches
+import numpy as np
+import base64
+from io import BytesIO
+
+# ضع مفتاحك هنا أو استخدم environment variable
+GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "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")
+
+app = Flask(__name__, template_folder=".")
+
+
+# ─── AI CHAT ────────────────────────────────────────────────────────────────
+
+def ask_ai(question, df):
+    summary = f"""
+Dataset info: {df.shape[0]} rows, {df.shape[1]} columns.
+Columns: {', '.join(df.columns.tolist())}
+Sample data:
+{df.head(5).to_string()}
+Basic stats:
+{df.describe().to_string()}
+"""
+    prompt = (
+        "You are a helpful data analyst. The user uploaded a CSV dataset. "
+        "Here is the dataset summary:\n"
+        + summary
+        + f"\nUser question: {question}\n"
+        "Answer clearly and concisely in English only. Use plain numbers only, never use scientific notation."
+
+    )
+
+    try:
+        response = requests.post(
+            "https://api.groq.com/openai/v1/chat/completions",
+            headers={
+                "Authorization": f"Bearer {GROQ_API_KEY}",
+                "Content-Type": "application/json"
+            },
+            json={
+                "model": "llama-3.3-70b-versatile",
+                "messages": [{"role": "user", "content": prompt}],
+                "max_tokens": 500
+            },
+            timeout=15
+        )
+        data = response.json()
+        print(data)  # shows real error
+        if "choices" in data:
+            return data["choices"][0]["message"]["content"]
+        return str(data)
+    except Exception as e:
+        return f"AI error: {str(e)}"
+# ئەم فەنکشنە
+# کورتکراوە دروستدەکات پڕۆمپت دەکات و دەداتە grock AI و وەڵام وەردەگرێتە و دەگەڕێنتەوە
+
+# ─── CHART HELPERS ──────────────────────────────────────────────────────────
+#ئەم فەنکشنە تایبەتە بە دروستکردن و ئامادەکردنی چارتەکانی ناو وێبەکەمان ڕەنگ و باکگراوند و هتد....
+def chart_to_base64(fig):
+    # chart dakata string hata naw html habe
+    image = BytesIO()
+    fig.savefig(image, format="png", bbox_inches="tight", dpi=120,
+                facecolor="#111827", edgecolor="none")
+    image.seek(0)
+    chart = base64.b64encode(image.getvalue()).decode()
+    plt.close(fig)
+    return chart
+
+
+def style_ax(ax, fig):
+    fig.patch.set_facecolor("#111827")
+    ax.set_facecolor("#1a2235")
+    ax.tick_params(colors="#6b7c99", labelsize=9)
+    ax.xaxis.label.set_color("#6b7c99")
+    ax.yaxis.label.set_color("#6b7c99")
+    ax.title.set_color("#e8f0fe")
+    for spine in ax.spines.values():
+        spine.set_edgecolor("#1f2d45")
+    ax.grid(color="#1f2d45", linestyle="--", linewidth=0.7, alpha=0.6)
+
+
+# ─── SUMMARY (rule-based) ───────────────────────────────────────────────────
+
+def make_ai_summary(df):
+    #ئەو فەنکە تایبەتە بە ڕۆشنبیری گشتی دەربارەی داتاکە
+    rows, cols = df.shape #ڕۆو و کۆڵمن حساب دەکا
+    numeric_cols = df.select_dtypes(include="number").columns.tolist()
+    text_cols = df.select_dtypes(include="object").columns.tolist()
+    missing_values = int(df.isnull().sum().sum()) #خانەی بەتاڵ حساب دەکا
+
+    summary = f"This dataset contains {rows} rows and {cols} columns. "
+    summary += f"It includes {len(numeric_cols)} numeric columns and {len(text_cols)} text columns. "
+
+    if missing_values == 0:
+        summary += "The dataset looks clean because there are no missing values. "
+    else:
+        summary += f"The dataset has {missing_values} missing values, so data cleaning may be required. "
+
+    if numeric_cols:
+        highest_average_col = df[numeric_cols].mean().idxmax()
+        highest_average_value = round(df[numeric_cols].mean().max(), 2)
+        summary += (f"The column with the highest average value is '{highest_average_col}' "
+                    f"with an average of {highest_average_value}. ")
+
+    summary += "Overall, this AI analysis helps the user understand the dataset faster and make better decisions."
+    return summary
+# بەگشتی ڕۆشنبیری گشتی دەدات و کورتی دەکاتەوە لەچەند دێڕێک لە نوسین
+
+# ─── COLUMN COMPARISON ──────────────────────────────────────────────────────
+#ئەو فەنکشنە جیاوازی نێوان دوو کۆڵۆمن دەکات بەشێوەیەکی تۆماتیک
+#وە دەیگونجێنی لەگەڵ جۆرەکەی
+def compare_columns(df, col1, col2):
+    result = ""
+    if col1 and col2 and col1 in df.columns and col2 in df.columns:
+        result += f"Comparing '{col1}' and '{col2}'. "
+        is_num1 = pd.api.types.is_numeric_dtype(df[col1])
+        is_num2 = pd.api.types.is_numeric_dtype(df[col2])
+
+        if is_num1 and is_num2:
+            avg1 = round(df[col1].mean(), 2)
+            avg2 = round(df[col2].mean(), 2)
+            corr = round(df[[col1, col2]].corr().iloc[0, 1], 2)
+            result += f"{col1} average is {avg1}. {col2} average is {avg2}. "
+            result += f"Correlation: {corr}. "
+            if corr > 0.7:
+                result += "Strong positive relationship."
+            elif corr > 0.3:
+                result += "Moderate relationship."
+            else:
+                result += "Weak relationship."
+
+        elif not is_num1 and is_num2:
+            grouped = df.groupby(col1)[col2].mean().sort_values(ascending=False)
+            top = grouped.idxmax()
+            top_val = round(grouped.max(), 2)
+            low = grouped.idxmin()
+            low_val = round(grouped.min(), 2)
+            result += (f"Average of '{col2}' per '{col1}': "
+                       f"highest is '{top}' ({top_val}), lowest is '{low}' ({low_val}). ")
+            result += "This shows which category performs better."
+
+        elif is_num1 and not is_num2:
+            grouped = df.groupby(col2)[col1].mean().sort_values(ascending=False)
+            top = grouped.idxmax()
+            top_val = round(grouped.max(), 2)
+            low = grouped.idxmin()
+            low_val = round(grouped.min(), 2)
+            result += (f"Average of '{col1}' per '{col2}': "
+                       f"highest is '{top}' ({top_val}), lowest is '{low}' ({low_val}). ")
+            result += "This shows performance differences between categories."
+
+        else:
+            counts = df[col1].value_counts().head(3)
+            result += f"Both columns are categorical. Most common in '{col1}': "
+            for i, v in counts.items():
+                result += f"{i} ({v} times), "
+    return result
+
+
+# ─── COMPARISON CHARTS ──────────────────────────────────────────────────────
+#ئەم فانکشنە بەرپرسیارە لە دروستکردنی جارت بۆ جیاوازی کردنی نێوان دوو کۆڵۆمن
+def make_comparison_charts(df, col1, col2):
+    #هەردوو عەمود دەبا چارت لۆ هەردووکیان دروست دەکا بەپەی تایبەتی وەلەسەر شێوەی لیست دەیگەڕێنتەوە
+    charts = []
+    if not (col1 and col2 and col1 in df.columns and col2 in df.columns):
+        return charts
+
+    is_num1 = pd.api.types.is_numeric_dtype(df[col1])
+    is_num2 = pd.api.types.is_numeric_dtype(df[col2])
+    TEAL   = "#00e5c3"
+    BLUE   = "#3b82f6"
+    PURPLE = "#a855f7"
+    ORANGE = "#fb923c"
+
+    if is_num1 and is_num2: #ئەگەر نومێرک بوو ئەوەیتریش نومێرک بوو ئەوا چارتی سکاتچەر دەهێنێت
+        clean = df[[col1, col2]].dropna()
+
+        fig, ax = plt.subplots(figsize=(7, 4))
+        style_ax(ax, fig)
+        ax.scatter(clean[col1], clean[col2], color=TEAL, alpha=0.55, s=30, edgecolors="none")
+        m, b = np.polyfit(clean[col1], clean[col2], 1)
+        x_line = np.linspace(clean[col1].min(), clean[col1].max(), 100)
+        ax.plot(x_line, m * x_line + b, color=BLUE, linewidth=2, linestyle="--")
+        ax.set_title(f"Scatter: {col1} vs {col2}", fontsize=12, fontweight="bold", pad=12)
+        ax.set_xlabel(col1); ax.set_ylabel(col2)
+        charts.append(chart_to_base64(fig))
+
+        fig, ax = plt.subplots(figsize=(7, 4))
+        style_ax(ax, fig)
+        ax.hist(clean[col1], bins=20, color=TEAL,   alpha=0.6, label=col1, edgecolor="none")
+        ax.hist(clean[col2], bins=20, color=PURPLE, alpha=0.6, label=col2, edgecolor="none")
+        ax.legend(facecolor="#1a2235", edgecolor="#1f2d45", labelcolor="#e8f0fe", fontsize=9)
+        ax.set_title(f"Distribution Overlap: {col1} vs {col2}", fontsize=12, fontweight="bold", pad=12)
+        charts.append(chart_to_base64(fig))
+
+        fig, ax = plt.subplots(figsize=(7, 4))
+        style_ax(ax, fig)
+        bp = ax.boxplot([clean[col1].values, clean[col2].values],
+                        labels=[col1, col2], patch_artist=True,
+                        medianprops=dict(color="#0a0e1a", linewidth=2))
+        bp["boxes"][0].set_facecolor(TEAL)
+        bp["boxes"][1].set_facecolor(BLUE)
+        for w in bp["whiskers"]: w.set_color("#6b7c99")
+        for c in bp["caps"]:     c.set_color("#6b7c99")
+        ax.set_title(f"Box Plot: {col1} vs {col2}", fontsize=12, fontweight="bold", pad=12)
+        charts.append(chart_to_base64(fig))
+
+    elif not is_num1 and is_num2:
+        grouped = df.groupby(col1)[col2].mean().sort_values(ascending=False).head(10)
+
+        fig, ax = plt.subplots(figsize=(7, max(4, len(grouped) * 0.5)))
+        style_ax(ax, fig)
+        colors = [TEAL if i == 0 else BLUE if i == len(grouped)-1 else "#2a3f5f"
+                  for i in range(len(grouped))]
+        bars = ax.barh(grouped.index[::-1], grouped.values[::-1],
+                       color=colors[::-1], edgecolor="none", height=0.6)
+        for bar, val in zip(bars, grouped.values[::-1]):
+            ax.text(bar.get_width() + grouped.max() * 0.01,
+                    bar.get_y() + bar.get_height()/2,
+                    f"{val:.1f}", va="center", color="#e8f0fe", fontsize=8)
+        ax.set_title(f"Avg {col2} by {col1}", fontsize=12, fontweight="bold", pad=12)
+        ax.set_xlabel(f"Average {col2}")
+        charts.append(chart_to_base64(fig))
+
+        top6 = df.groupby(col1)[col2].mean().sort_values(ascending=False).head(6)
+        fig, ax = plt.subplots(figsize=(7, 5))
+        fig.patch.set_facecolor("#111827")
+        pie_colors = [TEAL, BLUE, PURPLE, ORANGE, "#f472b6", "#facc15"]
+        wedges, texts, autotexts = ax.pie(
+            top6.values, labels=top6.index, autopct="%1.1f%%",
+            colors=pie_colors[:len(top6)], startangle=140,
+            wedgeprops=dict(edgecolor="#111827", linewidth=2),
+            textprops=dict(color="#e8f0fe", fontsize=9))
+        for at in autotexts: at.set_color("#0a0e1a"); at.set_fontweight("bold")
+        ax.set_title(f"Share of Avg {col2} by {col1}", fontsize=12,
+                     fontweight="bold", color="#e8f0fe", pad=12)
+        charts.append(chart_to_base64(fig))
+
+        counts = df[col1].value_counts().head(10)
+        fig, ax = plt.subplots(figsize=(7, 4))
+        style_ax(ax, fig)
+        ax.bar(counts.index, counts.values, color=PURPLE, alpha=0.8, edgecolor="none", width=0.6)
+        ax.set_title(f"Count per {col1}", fontsize=12, fontweight="bold", pad=12)
+        ax.set_xlabel(col1); ax.set_ylabel("Count")
+        plt.xticks(rotation=35, ha="right")
+        charts.append(chart_to_base64(fig))
+
+    elif is_num1 and not is_num2:
+        grouped = df.groupby(col2)[col1].mean().sort_values(ascending=False).head(10)
+
+        fig, ax = plt.subplots(figsize=(7, max(4, len(grouped) * 0.5)))
+        style_ax(ax, fig)
+        colors = [TEAL if i == 0 else BLUE if i == len(grouped)-1 else "#2a3f5f"
+                  for i in range(len(grouped))]
+        bars = ax.barh(grouped.index[::-1], grouped.values[::-1],
+                       color=colors[::-1], edgecolor="none", height=0.6)
+        for bar, val in zip(bars, grouped.values[::-1]):
+            ax.text(bar.get_width() + grouped.max() * 0.01,
+                    bar.get_y() + bar.get_height()/2,
+                    f"{val:.1f}", va="center", color="#e8f0fe", fontsize=8)
+        ax.set_title(f"Avg {col1} by {col2}", fontsize=12, fontweight="bold", pad=12)
+        ax.set_xlabel(f"Average {col1}")
+        charts.append(chart_to_base64(fig))
+
+        top6 = df.groupby(col2)[col1].mean().sort_values(ascending=False).head(6)
+        fig, ax = plt.subplots(figsize=(7, 5))
+        fig.patch.set_facecolor("#111827")
+        pie_colors = [TEAL, BLUE, PURPLE, ORANGE, "#f472b6", "#facc15"]
+        wedges, texts, autotexts = ax.pie(
+            top6.values, labels=top6.index, autopct="%1.1f%%",
+            colors=pie_colors[:len(top6)], startangle=140,
+            wedgeprops=dict(edgecolor="#111827", linewidth=2),
+            textprops=dict(color="#e8f0fe", fontsize=9))
+        for at in autotexts: at.set_color("#0a0e1a"); at.set_fontweight("bold")
+        ax.set_title(f"Share of Avg {col1} by {col2}", fontsize=12,
+                     fontweight="bold", color="#e8f0fe", pad=12)
+        charts.append(chart_to_base64(fig))
+
+        counts = df[col2].value_counts().head(10)
+        fig, ax = plt.subplots(figsize=(7, 4))
+        style_ax(ax, fig)
+        ax.bar(counts.index, counts.values, color=PURPLE, alpha=0.8, edgecolor="none", width=0.6)
+        ax.set_title(f"Count per {col2}", fontsize=12, fontweight="bold", pad=12)
+        ax.set_xlabel(col2); ax.set_ylabel("Count")
+        plt.xticks(rotation=35, ha="right")
+        charts.append(chart_to_base64(fig))
+
+    else: #ئەگەر تێکست و تێکست بوو ئەوا باڕ چارت دەهێنێت
+        counts1 = df[col1].value_counts().head(8)
+        counts2 = df[col2].value_counts().head(8)
+
+        fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+        for ax, counts, col, color in zip(axes, [counts1, counts2], [col1, col2], [TEAL, BLUE]):
+            style_ax(ax, fig)
+            ax.bar(counts.index, counts.values, color=color, alpha=0.85, edgecolor="none", width=0.6)
+            ax.set_title(f"Top values in {col}", fontsize=11, fontweight="bold", pad=10)
+            ax.set_ylabel("Count")
+            plt.sca(ax)
+            plt.xticks(rotation=35, ha="right", fontsize=8)
+        fig.tight_layout(pad=2)
+        charts.append(chart_to_base64(fig))
+
+        fig, ax = plt.subplots(figsize=(7, 5))
+        fig.patch.set_facecolor("#111827")
+        pie_colors = [TEAL, BLUE, PURPLE, ORANGE, "#f472b6", "#facc15", "#34d399", "#f87171"]
+        top = counts1.head(6)
+        wedges, texts, autotexts = ax.pie(
+            top.values, labels=top.index, autopct="%1.1f%%",
+            colors=pie_colors[:len(top)], startangle=140,
+            wedgeprops=dict(edgecolor="#111827", linewidth=2),
+            textprops=dict(color="#e8f0fe", fontsize=9))
+        for at in autotexts: at.set_color("#0a0e1a"); at.set_fontweight("bold")
+        ax.set_title(f"Distribution of {col1}", fontsize=12,
+                     fontweight="bold", color="#e8f0fe", pad=12)
+        charts.append(chart_to_base64(fig))
+
+    return charts
+
+
+# ─── MAIN ROUTE ─────────────────────────────────────────────────────────────
+#گێت تایبەتە بە چونە ناو وێب
+#پۆست تایبەتە بە وەرگرتنی فایلی داتا لە یوزەر
+@app.route("/", methods=["GET", "POST"])
+def home():
+    summary          = None
+    comparison       = None
+    comparison_charts = []
+    stats            = None
+    preview          = None
+    charts           = []
+    columns          = []
+    selected_col1    = None
+    selected_col2    = None
+    ai_answer        = None   # ← AI chat result
+
+    if request.method == "POST": #ئەگەر یوزەر ئەپڵودی داگرت واتا داتای پێشبینیکراو دەنێرێت
+        file          = request.files.get("file")
+        selected_col1 = request.form.get("column1")
+        selected_col2 = request.form.get("column2")
+        user_question = request.form.get("question")   # ← from chat box
+
+        if file and file.filename != "":
+            df = pd.read_csv(file)
+            columns = df.columns.tolist()
+            preview = df.head(10).to_html(classes="data-table", index=False)
+            summary = make_ai_summary(df)
+
+            numeric_data = df.select_dtypes(include="number")
+
+            if not numeric_data.empty:
+                stats = numeric_data.describe().round(2).to_html(classes="data-table")
+
+                TEAL, BLUE = "#00e5c3", "#3b82f6"
+
+                fig1, ax1 = plt.subplots(figsize=(8, 4))
+                style_ax(ax1, fig1)
+                ax1.bar(numeric_data.columns, numeric_data.mean(),
+                        color=TEAL, alpha=0.85, edgecolor="none", width=0.5)
+                ax1.set_title("Average Values of Numeric Columns",
+                              fontsize=12, fontweight="bold", pad=12)
+                ax1.set_ylabel("Average")
+                plt.xticks(rotation=30, ha="right")
+                charts.append(chart_to_base64(fig1))
+
+                first_column = numeric_data.columns[0]
+
+                fig2, ax2 = plt.subplots(figsize=(8, 4))
+                style_ax(ax2, fig2)
+                ax2.hist(numeric_data[first_column].dropna(), bins=20,
+                         color=BLUE, alpha=0.8, edgecolor="none")
+                ax2.set_title(f"Distribution of {first_column}",
+                              fontsize=12, fontweight="bold", pad=12)
+                ax2.set_xlabel(first_column)
+                charts.append(chart_to_base64(fig2))
+
+                fig3, ax3 = plt.subplots(figsize=(8, 4))
+                style_ax(ax3, fig3)
+                ax3.plot(numeric_data[first_column].head(50).values, color=TEAL, linewidth=2)
+                ax3.fill_between(range(min(50, len(numeric_data))),
+                                 numeric_data[first_column].head(50).values,
+                                 alpha=0.15, color=TEAL)
+                ax3.set_title(f"Trend of {first_column}",
+                              fontsize=12, fontweight="bold", pad=12)
+                ax3.set_xlabel("Rows"); ax3.set_ylabel(first_column)
+                charts.append(chart_to_base64(fig3))
+
+            if selected_col1 and selected_col2:
+                comparison = compare_columns(df, selected_col1, selected_col2)
+                comparison_charts = make_comparison_charts(df, selected_col1, selected_col2)
+
+            # ── AI CHAT ──────────────────────────────────────────────
+            #ئەم فەنکە بەرپرسیارە لە کارکردنی AI یەکەمان و وەرگرتنی دەرئەنجام و ناردنی بۆ html و کارپێکردنی سێرڤەر
+            if user_question and user_question.strip(): #AI دڵنیا دەبێتەوە کە پرسیاری وەرگرتوە
+                ai_answer = ask_ai(user_question.strip(), df) # لێرە بۆ AI یەکە دەنێرێت وەڵام وەردەگرێت
+
+    return render_template( #هەموووو دەرئەنجامەک لۆ HTML دەنێرێت
+        "index.html",
+        summary=summary,
+        comparison=comparison,
+        comparison_charts=comparison_charts,
+        stats=stats,
+        preview=preview,
+        charts=charts,
+        columns=columns,
+        selected_col1=selected_col1,
+        selected_col2=selected_col2,
+        ai_answer=ai_answer,          # ← pass to template
+    )
+
+
+if __name__ == "__main__":
+    app.run(debug=True)
